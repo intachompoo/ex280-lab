@@ -31,6 +31,7 @@ Each day follows the same cycle:
 
 **Machine that runs the scripts (Linux, bash)**
 - `oc` 4.20, `openssl`, `curl`, `htpasswd`, `tar`, `awk`, `sed`, `base64`, `timeout`
+- `helm` 3 or 4 (module `packaged` only; `oc kustomize` is built into `oc`)
 - Optional: `getent` (route checks are skipped without it), `column` (for `--history`)
 - Install htpasswd: `sudo dnf install -y httpd-tools`
 - Copy this folder to the bastion (`scp -r` / `git pull`), then run `chmod +x *.sh`
@@ -78,6 +79,9 @@ the way it was: it restores the original current-context and removes the context
 | `quotas` | scale, resources, HPA, ResourceQuota | project `limits-scale` + app |
 | `cron` | CronJob | project `cron-test` |
 | `mustgather` | `oc adm must-gather` + archive | **reference only**: shows the commands, nothing is run or graded (output is 10+ GB) |
+| `kustomize` | Kustomize base + overlays (`oc apply -k`), namePrefix, labels, annotations, replicas, patches, PDB | projects `kustomize-dev`, `kustomize-prod`, a `base/` and a `dev` overlay in `~/ex280/kustomize` |
+| `packaged` | OpenShift Template (`oc new-app --template`) and Helm (repo add, install, upgrade with values files) | projects `tpl-lab`, `helm-repo` (a small chart repository inside the cluster), `helm-dev`, `helm-prod` |
+| `operators` | Operator Lifecycle Manager: PackageManifest, OperatorGroup, Subscription, manual InstallPlan approval | project `descheduler-lab` (installs the Kube Descheduler Operator, which is removed again on reset) |
 
 Each module is a single file in `modules/` with four functions: `mod_task`, `mod_setup`, `mod_grade` and
 `mod_reset`. To add a new exercise, copy any module and rename it `NN-name.sh`.
@@ -92,6 +96,8 @@ Each module is a single file in `modules/` with four functions: `mod_task`, `mod
 - `selfservice`: restores `projects.config/cluster` spec and removes or restores the template `openshift-config/project-request`.
 - `storage`: deletes the `hello.txt` test file and PV `pv0001`. Because the PV uses Retain, data on the NFS export would otherwise stay.
 - `netsec`: removes the generated certs.
+- `packaged`: removes the Helm repository `classroom` from your Helm config if it was not there before setup.
+- `operators`: deletes the Subscription, ClusterServiceVersion and OperatorGroup, and the CRDs that the operator installed.
 
 Changing OAuth or the project template makes the `openshift-authentication` and `openshift-apiserver` pods roll
 out again, which takes about 2-5 minutes.

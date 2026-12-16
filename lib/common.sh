@@ -112,7 +112,7 @@ bl_has()  { [ -f "$MSTATE/$1" ]; }
 render() {
   local apps; apps=$(apps_domain)
   sed -e "s|@WORKDIR@|$WORKDIR|g" -e "s|@APPS@|${apps:-<apps-domain>}|g" \
-      -e "s|@PASSWORD@|$LAB_PASSWORD|g" -e "s|@IMG_HELLO@|$IMG_HELLO|g" \
+      -e "s|@PASSWORD@|$LAB_PASSWORD|g" -e "s|@IMG_HELLO@|$IMG_HELLO|g" -e "s|@IMG_REPO@|${IMG_HELLO%:*}|g" \
       -e "s|@NFS_SERVER@|$NFS_SERVER|g" -e "s|@NFS_PATH@|$NFS_PATH|g"
 }
 

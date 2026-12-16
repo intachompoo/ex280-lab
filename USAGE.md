@@ -149,6 +149,9 @@ oc get co authentication openshift-apiserver
 | `quotas` | scale, resources, HPA, ResourceQuota | project `limits-scale` + app |
 | `cron` | CronJob | project `cron-test` |
 | `mustgather` | `oc adm must-gather` + tar | **reference only**: shows the commands, nothing is run or graded |
+| `kustomize` | Kustomize base + overlays, `oc apply -k` | projects `kustomize-dev`, `kustomize-prod` + a `base/` and a `dev` overlay in `~/ex280/kustomize` |
+| `packaged` | OpenShift Template and Helm chart (install, upgrade) | projects `tpl-lab`, `helm-repo` (chart repository inside the cluster), `helm-dev`, `helm-prod` |
+| `operators` | OLM: OperatorGroup, Subscription, manual InstallPlan | project `descheduler-lab`; the Kube Descheduler Operator is installed by you and removed on reset |
 
 Notes:
 
@@ -158,6 +161,12 @@ Notes:
 - `reliability`: the liveness check passes when the container has restarted at least once after calling
   `/flip?op=kill`. Wait about 30-40 seconds.
 - `mustgather`: the commands are in `~/ex280/tasks/mustgather.md`. A real must-gather is over 10 GB, so it is not run.
+- `packaged`: needs the `helm` CLI on the machine that runs the scripts. Setup builds a tiny chart repository inside
+  the cluster, so no internet access to a chart repository is needed. Reset removes the Helm repository `classroom`
+  from your Helm config again (repositories you had before are kept).
+- `operators`: needs a healthy Red Hat Operators catalog (`oc get catalogsource -n openshift-marketplace`). The
+  Kube Descheduler Operator must not be installed on the cluster already.
+  `oc get csv -n descheduler-lab` also lists operators that are installed for all namespaces; filter with `| grep descheduler`.
 
 ---
 

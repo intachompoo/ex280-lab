@@ -82,6 +82,7 @@ the way it was: it restores the original current-context and removes the context
 | `kustomize` | Kustomize base + overlays (`oc apply -k`), namePrefix, labels, annotations, replicas, patches, PDB | projects `kustomize-dev`, `kustomize-prod`, a `base/` and a `dev` overlay in `~/ex280/kustomize` |
 | `packaged` | OpenShift Template (`oc new-app --template`) and Helm (repo add, install, upgrade with values files) | projects `tpl-lab`, `helm-repo` (a small chart repository inside the cluster), `helm-dev`, `helm-prod` |
 | `operators` | Operator Lifecycle Manager: PackageManifest, OperatorGroup, Subscription, manual InstallPlan approval | project `descheduler-lab` (installs the Kube Descheduler Operator, which is removed again on reset) |
+| `scheduling` | Taints and tolerations, nodeSelector / node labels, troubleshooting Pending pods and a wrong service selector | project `sched-lab` with four broken apps; taints and labels on two worker nodes (needs at least 2 plain worker nodes) |
 
 Each module is a single file in `modules/` with four functions: `mod_task`, `mod_setup`, `mod_grade` and
 `mod_reset`. To add a new exercise, copy any module and rename it `NN-name.sh`.
@@ -98,6 +99,8 @@ Each module is a single file in `modules/` with four functions: `mod_task`, `mod
 - `netsec`: removes the generated certs.
 - `packaged`: removes the Helm repository `classroom` from your Helm config if it was not there before setup.
 - `operators`: deletes the Subscription, ClusterServiceVersion and OperatorGroup, and the CRDs that the operator installed.
+- `scheduling`: removes the taints `datacenter=delhi` and `dedicated=batch` and the labels `ex280-sched` and `dedicated`
+  from the worker nodes, and removes `disktype` from nodes that did not have it before setup.
 
 Changing OAuth or the project template makes the `openshift-authentication` and `openshift-apiserver` pods roll
 out again, which takes about 2-5 minutes.

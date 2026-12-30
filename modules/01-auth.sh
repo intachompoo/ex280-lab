@@ -129,9 +129,16 @@ mod_grade() {
   check_eq "Any other authenticated user can NOT create projects" \
     "oc adm policy remove-cluster-role-from-group self-provisioner system:authenticated:oauth" \
     "$(can_i create projectrequests $(asu ex280-random-user))" no
-  check_eq "self-provisioners change is persistent (autoupdate=false)" \
+  # "oc adm policy remove-cluster-role-from-group" deletes the binding when its last subject is
+  # removed. A deleted binding counts as done; if it still exists it must carry autoupdate=false.
+  if oc get clusterrolebinding self-provisioners >/dev/null 2>&1; then
+    sp_auto="$(jp - clusterrolebinding/self-provisioners '{.metadata.annotations.rbac\.authorization\.kubernetes\.io/autoupdate}')"
+  else
+    sp_auto=false
+  fi
+  check_eq "self-provisioners change is persistent (binding removed or autoupdate=false)" \
     "oc annotate clusterrolebinding self-provisioners rbac.authorization.kubernetes.io/autoupdate=false --overwrite" \
-    "$(jp - clusterrolebinding/self-provisioners '{.metadata.annotations.rbac\.authorization\.kubernetes\.io/autoupdate}')" false
+    "$sp_auto" false
 
   section "Projects"
   for p in $AUTH_PROJECTS; do

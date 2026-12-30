@@ -152,6 +152,7 @@ oc get co authentication openshift-apiserver
 | `kustomize` | Kustomize base + overlays, `oc apply -k` | projects `kustomize-dev`, `kustomize-prod` + a `base/` and a `dev` overlay in `~/ex280/kustomize` |
 | `packaged` | OpenShift Template and Helm chart (install, upgrade) | projects `tpl-lab`, `helm-repo` (chart repository inside the cluster), `helm-dev`, `helm-prod` |
 | `operators` | OLM: OperatorGroup, Subscription, manual InstallPlan | project `descheduler-lab`; the Kube Descheduler Operator is installed by you and removed on reset |
+| `scheduling` | Taints/tolerations, nodeSelector, troubleshooting Pending pods | project `sched-lab` with four broken apps; taints and labels on two worker nodes |
 
 Notes:
 
@@ -167,6 +168,8 @@ Notes:
 - `operators`: needs a healthy Red Hat Operators catalog (`oc get catalogsource -n openshift-marketplace`). The
   Kube Descheduler Operator must not be installed on the cluster already.
   `oc get csv -n descheduler-lab` also lists operators that are installed for all namespaces; filter with `| grep descheduler`.
+- `scheduling`: needs at least 2 plain worker nodes (not master, not infra). Setup adds `NoSchedule` taints to two of
+  them, which only affects new pods without a toleration; running pods stay where they are. Reset removes the taints.
 
 ---
 
